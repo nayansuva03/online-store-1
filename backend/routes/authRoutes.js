@@ -10,6 +10,7 @@ import {
   update_password_for_forgotten_password_users,
   refresh_access_token,
   get_user_details,
+  link_googleid_for_password_users,
   create_password_for_googleid_users,
   update_password_for_known_password_users,
   update_user_details,
@@ -43,8 +44,10 @@ router.post(
 router.post("/refresh-token", refresh_access_token);
 router.get("/me", /* verifyAccessToken, */ get_user_details);
 
-// Authenticated profile & password updates
+
 router.patch("/create_password_for_googleid_users", create_password_for_googleid_users);
+
+router.patch("/link_googleid_for_password_users", link_googleid_for_password_users);
 
 router.patch(
   "/update-password",

@@ -3,14 +3,9 @@ import "dotenv/config";
 
 const generateRefreshToken = (user) => {
   return jwt.sign(
-    {
-      id: user._id,
-      email: user.email,
-    },
+    { id: user._id, email: user.email, role: user.role },
     process.env.JWT_REFRESH_SECRET,
-    {
-      expiresIn: "30d",
-    },
+    { expiresIn: "30d" },
   );
 };
 

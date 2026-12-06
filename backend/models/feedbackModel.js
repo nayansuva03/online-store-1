@@ -20,8 +20,8 @@ const feedbackSchema = new mongoose.Schema(
 
     messageId: {
       type: String,
-      default: "",
-unique: true,
+      sparse: true,
+      unique: true,
     },
   },
   {
@@ -29,4 +29,4 @@ unique: true,
   },
 );
 
-export const Feedback = mongoose.model("Feedback", feedbackSchema);
+export default mongoose.model("Feedback", feedbackSchema);

@@ -2,9 +2,11 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import cookieParser from "cookie-parser";
-import connectDB from "./configs/db.js";
+import rateLimit from "express-rate-limit";
+import helmet from "helmet";
 
-import userRoutes from "./routes/userRoutes.js";
+import connectDB from "./configs/db.js";
+import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -19,10 +21,17 @@ app.use(
 );
 
 
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20, // 20 requests per IP in that time
+  message: { success: false, message: "Too many attempts, try again later." },
+});
+
 app.use(express.json());
 app.use(cookieParser());
+app.use(helmet());
 
-app.use("/api", userRoutes)
+app.use("/api/auth", authLimiter, authRoutes);
 
 app.get("/", (req, res) => {
   res.send("Server running...");

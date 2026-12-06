@@ -11,7 +11,7 @@ const brevo = new BrevoClient({
 export const verifyEmail = async (to, otp) => {
   try {
     const info = await brevo.transactionalEmails.sendTransacEmail({
-      sender: { name: "Online Store 1", email: "papercraft-nyn@outlook.com" },
+      sender: { name: "Online Store 1", email: process.env.EMAIL_FROM },
       to: [{ email: to }],
       subject: "Online Store 1 Email Verification",
       htmlContent: `

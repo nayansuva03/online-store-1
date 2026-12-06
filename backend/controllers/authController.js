@@ -1,10 +1,4 @@
-import { User } from "../models/userModel.js";
-import { OTP } from "../models/otpModel.js";
-import bcrypt from "bcryptjs";
-import { verifyEmail } from "../services/Email Services/verificatation Email.js";
-import { generateOTP } from "../services/otp Services/generateOTP.js";
-import jwt from "jsonwebtoken";
-import { session } from "../models/sessionModel.js";
+
 
 //get signIn details from frontend and save it to Database. 
 export const get_singIn_details = async (req, res) => {};
@@ -27,8 +21,11 @@ export const refresh_access_token = async (req, res) => {};
 //once user signIn or logIn share details with frontend and make him logIn
 export const get_user_details = async (req, res) => {};
 
-//update user details when he is loged in and request to change details from frontend
+//feature to add password and googleId both so that user can log into same account where he use password or googleId.
 export const create_password_for_googleid_users = async (req, res) => {};
+export const link_googleid_for_password_users = async (req, res) => {};
+
+//update user details when he is loged in and request to change details from frontend
 export const update_password_for_known_password_users = async (req, res) => {};
 export const update_user_details = async (req, res) => {};
 
