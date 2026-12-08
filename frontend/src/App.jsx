@@ -1,8 +1,8 @@
 import { Route, Routes } from "react-router-dom"
-import WelcomePage from "./components/pages/WelcomePage"
-import HomePage from "./components/pages/HomePage"
-import Error404 from "./components/reusable/Error404"
-import AuthPage from "./components/pages/AuthPage"
+import WelcomePage from "./pages/WelcomePage/WelcomePage"
+import HomePage from "./pages/HomePage/HomePage"
+import Error404 from "./pages/Error404/Error404"
+import AuthPage from "./pages/AuthPage/AuthPage"
 import LoadingPage from "./components/reusable/LoadingPage"
 import OTPPage from "./components/reusable/OTPPage"
 
