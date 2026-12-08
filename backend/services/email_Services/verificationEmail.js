@@ -1,27 +1,36 @@
 import { BrevoClient } from "@getbrevo/brevo";
-import dotenv from "dotenv";
-dotenv.config();
+import "dotenv/config";
 
 const brevo = new BrevoClient({
   apiKey: process.env.BREVO_API_KEY,
 });
 
+const CONTENT = {
+  signup: {
+    subject: "Online Store 1 Email Verification",
+    heading: "Verify Your Email Address",
+    intro: "Thank you for creating an account with <strong>Online Store 1</strong>!",
+  },
+  "forgot-password": {
+    subject: "Online Store 1 Password Reset",
+    heading: "Reset Your Password",
+    intro: "We received a request to reset the password of your <strong>Online Store 1</strong> account.",
+  },
+};
 
-
-export const verifyEmail = async (to, otp) => {
+export const verifyEmail = async (to, otp, purpose = "signup") => {
+  const c = CONTENT[purpose] || CONTENT.signup;
   try {
     const info = await brevo.transactionalEmails.sendTransacEmail({
+      // EMAIL_FROM must be a sender you verified in Brevo
       sender: { name: "Online Store 1", email: process.env.EMAIL_FROM },
       to: [{ email: to }],
-      subject: "Online Store 1 Email Verification",
+      subject: c.subject,
       htmlContent: `
   <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; color: #333;">
-    <h2 style="color: #222;">Verify Your Email Address</h2>
+    <h2 style="color: #222;">${c.heading}</h2>
     <p>Hello,</p>
-    <p>
-      Thank you for creating an account with
-      <strong>Online Store 1</strong>!
-    </p>
+    <p>${c.intro}</p>
     <p>Your verification code is:</p>
     <h1 style="letter-spacing:5px;">${otp}</h1>
     <p>This code will expire in <strong>5 minutes</strong>.</p>

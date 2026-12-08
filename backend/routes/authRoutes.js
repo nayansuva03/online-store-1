@@ -1,17 +1,20 @@
 import express from "express";
+import rateLimit from "express-rate-limit";
+import authMiddleware from "../middlewares/authMiddleware.js";
 import {
   get_singIn_details,
   send_signIn_otp,
   resend_signIn_otp,
   save_signIn_details,
   get_logIn_details_verify,
+  google_login,
   send_otp_for_forgotPassword_and_verify,
   resend_otp_for_forgotPassword_and_verify,
   update_password_for_forgotten_password_users,
   refresh_access_token,
   get_user_details,
-  link_googleid_for_password_users,
   create_password_for_googleid_users,
+  link_googleid_for_password_users,
   update_password_for_known_password_users,
   update_user_details,
   logOut_user,
@@ -19,43 +22,53 @@ import {
 
 const router = express.Router();
 
-// Sign-up / Sign-in OTP flow
-router.post("/signin", get_singIn_details);
-router.post("/signin/send-otp", send_signIn_otp);
-router.post("/signin/resend-otp", resend_signIn_otp);
-router.post("/signin/save", save_signIn_details);
+const tooMany = { success: false, message: "Too many attempts, try again later." };
 
-// Login & Forgot Password flow
-router.post("/login", get_logIn_details_verify);
-router.post(
-  "/forgot-password/send-otp",
-  send_otp_for_forgotPassword_and_verify,
-);
-router.post(
-  "/forgot-password/resend-otp",
-  resend_otp_for_forgotPassword_and_verify,
-);
-router.post(
-  "/forgot-password/reset",
-  update_password_for_forgotten_password_users,
-); // or PATCH / PUT
+// strict: only for routes that send emails or accept passwords/OTPs.
+// (/me and /refresh-token are called all the time, so they are NOT limited this tightly)
+const otpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: tooMany,
+});
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: tooMany,
+});
 
-// Token refresh & current user
+// Sign up (email + password + OTP)
+router.post("/signin", authLimiter, get_singIn_details);
+router.post("/signin/send-otp", otpLimiter, send_signIn_otp);
+router.post("/signin/resend-otp", otpLimiter, resend_signIn_otp);
+router.post("/signin/save", authLimiter, save_signIn_details);
+
+// Login (password or Google)
+router.post("/login", authLimiter, get_logIn_details_verify);
+router.post("/google", authLimiter, google_login);
+
+// Forgot password
+router.post("/forgot-password/send-otp", otpLimiter, send_otp_for_forgotPassword_and_verify);
+router.post("/forgot-password/resend-otp", otpLimiter, resend_otp_for_forgotPassword_and_verify);
+router.post("/forgot-password/reset", authLimiter, update_password_for_forgotten_password_users);
+
+// Tokens and current user
 router.post("/refresh-token", refresh_access_token);
-router.get("/me", /* verifyAccessToken, */ get_user_details);
+router.get("/me", authMiddleware, get_user_details);
 
+// Password + Google on the same account
+router.patch("/create-password", authLimiter, authMiddleware, create_password_for_googleid_users);
+router.patch("/link-google", authLimiter, authMiddleware, link_googleid_for_password_users);
 
-router.patch("/create_password_for_googleid_users", create_password_for_googleid_users);
+// Update account (logged in)
+router.patch("/update-password", authLimiter, authMiddleware, update_password_for_known_password_users);
+router.patch("/update-details", authMiddleware, update_user_details);
 
-router.patch("/link_googleid_for_password_users", link_googleid_for_password_users);
-
-router.patch(
-  "/update-password",
-  /* verifyAccessToken, */ update_password_for_known_password_users,
-);
-router.patch("/update-details", /* verifyAccessToken, */ update_user_details);
-
-// Logout
-router.post("/logout", /* verifyAccessToken, */ logOut_user);
+// Logout: no authMiddleware on purpose, so it still works after the 15 minute access token expired
+router.post("/logout", logOut_user);
 
 export default router;

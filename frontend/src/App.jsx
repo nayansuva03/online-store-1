@@ -1,9 +1,24 @@
+import { Route, Routes } from "react-router-dom"
+import HomePage from "./components/pages/HomePage"
+import Error404 from "./components/reusable/Error404"
+import AuthPage from "./components/pages/AuthPage"
+import LoadingPage from "./components/reusable/LoadingPage"
+import OTPPage from "./components/reusable/OTPPage"
+
+import { Toaster } from "@/components/ui/sonner";
 
 function App() {
 
   return (
     <>
-      <h1>hello there</h1>
+      <Routes>
+        <Route path="*" element={<Error404 />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/authentication" element={<AuthPage />} />
+        <Route path="/loading" element={<LoadingPage />} />
+        <Route path="/verify-otp" element={<OTPPage />} />
+      </Routes>
+      <Toaster position="top-center" richColors />
     </>
   )
 }
