@@ -18,7 +18,7 @@ import {
   update_password_for_known_password_users,
   update_user_details,
   logOut_user,
-} from "../controllers/authController.js";
+} from "../controllers/auth/index.js";
 
 const router = express.Router();
 
