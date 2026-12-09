@@ -1,3 +1,4 @@
+import Navbar from "@/components/reusable/Navbar";
 
 const WelcomePage = () => {
     const categories = [
@@ -37,8 +38,7 @@ const WelcomePage = () => {
     return (
         <div className="min-h-screen bg-white text-neutral-900 dark:bg-[#151515] dark:text-white">
 
-            {/* Navbar */}
-            
+            <Navbar />
 
             {/* Hero Section */}
             <section className="px-6 md:px-12 py-20 md:py-32 text-center">

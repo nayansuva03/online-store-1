@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { OAuth2Client } from "google-auth-library";
 import "dotenv/config";
+import cloudinary from "../configs/cloudinary.js";
 
 import User from "../models/userModel.js";
 import Session from "../models/sessionModel.js";
@@ -55,6 +56,7 @@ const toSafeUser = (u) => ({
   hasPassword: u.authProviders.includes("local"),
   hasGoogle: u.authProviders.includes("google"),
   profilePicPublicId: u.profilePicPublicId,
+  profilePicUrl: u.profilePicUrl,
 });
 
 // wraps every controller so an unexpected error becomes a clean JSON response
@@ -223,8 +225,10 @@ export const get_logIn_details_verify = handle(async (req, res) => {
 // Google login / signup in one step. The frontend sends the Google "credential".
 export const google_login = handle(async (req, res) => {
   const g = await verifyGoogleCredential(getBody(req).credential);
-  if (!g || !g.email) return fail(res, 401, "Google sign-in failed. Please try again.");
-  if (!g.email_verified) return fail(res, 400, "Your Google email is not verified.");
+  if (!g || !g.email)
+    return fail(res, 401, "Google sign-in failed. Please try again.");
+  if (!g.email_verified)
+    return fail(res, 400, "Your Google email is not verified.");
 
   const email = g.email.toLowerCase();
   let user = await User.findOne({ googleId: g.sub });
@@ -234,7 +238,11 @@ export const google_login = handle(async (req, res) => {
 
     if (user) {
       if (user.googleId && user.googleId !== g.sub) {
-        return fail(res, 409, "This email is linked to a different Google account.");
+        return fail(
+          res,
+          409,
+          "This email is linked to a different Google account.",
+        );
       }
       if (!user.isVerified) {
         // Someone started a signup with this email but never proved they own it.
@@ -242,7 +250,11 @@ export const google_login = handle(async (req, res) => {
         await User.updateOne(
           { _id: user._id },
           {
-            $set: { googleId: g.sub, isVerified: true, authProviders: ["google"] },
+            $set: {
+              googleId: g.sub,
+              isVerified: true,
+              authProviders: ["google"],
+            },
             $unset: { password: 1 },
           },
         );
@@ -250,7 +262,8 @@ export const google_login = handle(async (req, res) => {
       } else {
         // verified account with the same email: link Google to it
         user.googleId = g.sub;
-        if (!user.authProviders.includes("google")) user.authProviders.push("google");
+        if (!user.authProviders.includes("google"))
+          user.authProviders.push("google");
         await user.save();
       }
     } else {
@@ -262,6 +275,20 @@ export const google_login = handle(async (req, res) => {
         isVerified: true,
         authProviders: ["google"],
       });
+    }
+  }
+
+  // No profile picture yet: copy the Google avatar into our Cloudinary.
+  // A failed upload must never block the login, so errors are only logged.
+  if (g.picture && !user.profilePicPublicId) {
+    try {
+      const up = await cloudinary.uploader.upload(g.picture, {
+        folder: "avatars",
+      });
+      user.profilePicPublicId = up.public_id;
+      await user.save();
+    } catch (err) {
+      console.error("[google avatar]", err.message);
     }
   }
 
@@ -418,6 +445,7 @@ export const link_googleid_for_password_users = handle(async (req, res) => {
 
   user.googleId = g.sub;
   if (!user.authProviders.includes("google")) user.authProviders.push("google");
+  if (!user.profilePicUrl && g.picture) user.profilePicUrl = g.picture;
   await user.save();
 
   return ok(res, "Google account linked.", { user: toSafeUser(user) });

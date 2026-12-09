@@ -7,8 +7,11 @@ import LoadingPage from "./components/reusable/LoadingPage"
 import OTPPage from "./components/reusable/OTPPage"
 
 import { Toaster } from "@/components/ui/sonner";
+import useAuthSession from "@/hooks/useAuthSession";
 
 function App() {
+  // restore the logged-in user after a page refresh
+  useAuthSession();
 
   return (
     <>

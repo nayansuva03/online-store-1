@@ -5,6 +5,7 @@ const userSchema = new mongoose.Schema(
     firstName: { type: String, required: true, trim: true },
     lastName: { type: String, default: "", trim: true },
     profilePicPublicId: { type: String, default: "" },
+    profilePicUrl: { type: String, default: "" }, // Google avatar URL
     email: {
       type: String,
       required: true,

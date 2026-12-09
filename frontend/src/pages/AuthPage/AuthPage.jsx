@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -12,7 +13,9 @@ import GoogleAuthButton from "./components/GoogleAuthButton";
 import useTheme from "./hooks/useTheme";
 
 export default function AuthPage() {
-    const [isLogin, setIsLogin] = useState(true);
+    const [params] = useSearchParams();
+    // /authentication?mode=signup opens the Sign up tab (used by the Navbar button)
+    const [isLogin, setIsLogin] = useState(params.get("mode") !== "signup");
     const [error, setError] = useState("");
     const { theme, toggleTheme } = useTheme();
 
