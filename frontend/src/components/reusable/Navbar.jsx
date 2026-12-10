@@ -4,15 +4,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { Heart, ShoppingCart, ChevronDown, Menu, X, LogOut, User, Package } from "lucide-react";
 import { toast } from "sonner";
 
+import { STORE_NAME } from "@/config/store";
 import { clearUser } from "@/redux/slices/userSlice";
 import { logout } from "@/pages/AuthPage/api/authApi";
 
 // Where each link goes. `id` links scroll to a section of the Welcome page.
 const NAV_LINKS = [
-    { label: "Home", to: "/" },
-    { label: "Categories", id: "categories" },
-    { label: "Products", id: "products" },
-    { label: "Contact", id: "footer" },
+    { label: "Home", to: "/home" },
+    { label: "Categories", to: "/categories" },
+    { label: "Products", to: "/products" },
+    { label: "Contact", id: "footer" }, // scrolls to the footer of the current page
 ];
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
@@ -49,16 +50,32 @@ function Avatar({ user }) {
     );
 }
 
+// Icon link with a small count badge (cart / likes)
+function IconLink({ to, label, count, children }) {
+    return (
+        <Link to={to} aria-label={label} className="relative hover:opacity-70 transition-opacity">
+            {children}
+            {count > 0 && (
+                <span className="absolute -right-2 -top-2 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold leading-5 text-primary-foreground">
+                    {count}
+                </span>
+            )}
+        </Link>
+    );
+}
+
 function Logo() {
     return (
         <Link to="/" className="text-xl sm:text-2xl font-bold tracking-tight">
-            Online Store<span className="text-muted-foreground">.</span>
+            {STORE_NAME}<span className="text-muted-foreground">.</span>
         </Link>
     );
 }
 
 export default function Navbar() {
     const { user, loading } = useSelector((state) => state.user);
+    const cartCount = useSelector((state) => state.cart.items.reduce((n, i) => n + i.quantity, 0));
+    const likesCount = useSelector((state) => state.likes.ids.length);
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const location = useLocation();
@@ -84,7 +101,7 @@ export default function Navbar() {
 
     // Scroll to the section named in the URL hash (e.g. "/#products")
     useEffect(() => {
-        if (location.pathname !== "/" || !location.hash) return;
+        if (!location.hash) return;
         document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
     }, [location.pathname, location.hash]);
 
@@ -101,7 +118,7 @@ export default function Navbar() {
         navigate("/");
     };
 
-    const linkTo = (link) => (link.id ? `/#${link.id}` : link.to);
+    const linkTo = (link) => (link.id ? `${location.pathname}#${link.id}` : link.to);
 
     const linkClass =
         "text-[15px] text-muted-foreground hover:text-foreground transition-colors";
@@ -127,18 +144,18 @@ export default function Navbar() {
 
                 {/* Right: auth area */}
                 <div className="flex flex-1 items-center justify-end gap-3 sm:gap-5">
+                    <IconLink to="/wishlist" label="Likes" count={likesCount}>
+                        <Heart size={24} />
+                    </IconLink>
+                    <IconLink to="/cart" label="Cart" count={cartCount}>
+                        <ShoppingCart size={24} />
+                    </IconLink>
+
                     {loading ? (
                         // still checking the session: reserve space, no flicker
                         <div className="h-10 w-40 rounded-full bg-muted animate-pulse" />
                     ) : user ? (
                         <>
-                            <Link to="/wishlist" aria-label="Wishlist" className="hover:opacity-70 transition-opacity">
-                                <Heart size={24} />
-                            </Link>
-                            <Link to="/cart" aria-label="Cart" className="hover:opacity-70 transition-opacity">
-                                <ShoppingCart size={24} />
-                            </Link>
-
                             {/* Hi, Name + avatar + dropdown */}
                             <div className="relative" ref={dropdownRef}>
                                 <button
