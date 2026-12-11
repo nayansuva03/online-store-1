@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { STORE_NAME } from "@/config/store";
 import { clearUser } from "@/redux/slices/userSlice";
 import { logout } from "@/pages/AuthPage/api/authApi";
+import UserAvatar from "@/components/reusable/UserAvatar";
 
 // Where each link goes. `id` links scroll to a section of the Welcome page.
 const NAV_LINKS = [
@@ -15,40 +16,6 @@ const NAV_LINKS = [
     { label: "Products", to: "/products" },
     { label: "Contact", id: "footer" }, // scrolls to the footer of the current page
 ];
-
-const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-
-
-// Your DB stores only the Cloudinary public id, so we build the image URL here.
-// Returns "" when there is no picture (-> initials avatar is shown instead).
-function getAvatarUrl(publicId) {
-    if (!publicId || !CLOUD_NAME) return "";
-    return `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/w_96,h_96,c_fill,g_face,f_auto,q_auto/${publicId}`;
-}
-
-function Avatar({ user }) {
-    const [broken, setBroken] = useState(false);
-    const url = getAvatarUrl(user.profilePicPublicId) || user.profilePicUrl;
-
-    if (url && !broken) {
-        return (
-            <img
-                src={url}
-                alt={user.firstName}
-                referrerPolicy="no-referrer"
-                onError={() => setBroken(true)}
-                className="size-10 rounded-full object-cover"
-            />
-        );
-    }
-
-    // No picture (or it failed to load): first letter of the name
-    return (
-        <span className="size-10 rounded-full bg-primary text-primary-foreground grid place-items-center text-sm font-semibold uppercase">
-            {user.firstName?.[0] ?? "U"}
-        </span>
-    );
-}
 
 // Icon link with a small count badge (cart / likes)
 function IconLink({ to, label, count, children }) {
@@ -168,7 +135,7 @@ export default function Navbar() {
                                     <span className="hidden sm:block max-w-[160px] truncate text-lg font-bold">
                                         Hi, {user.firstName}
                                     </span>
-                                    <Avatar user={user} />
+                                    <UserAvatar user={user} />
                                     <ChevronDown
                                         size={16}
                                         className={`text-muted-foreground transition-transform ${dropdownOpen ? "rotate-180" : ""}`}

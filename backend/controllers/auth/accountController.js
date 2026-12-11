@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import cloudinary from "../../configs/cloudinary.js";
 import User from "../../models/userModel.js";
 import { verifyGoogleCredential } from "../../services/auth_Services/googleVerify.js";
 import { asyncHandler as handle } from "../../utils/asyncHandler.js";
@@ -83,4 +84,41 @@ export const update_user_details = handle(async (req, res) => {
   await user.save();
 
   return ok(res, "Details updated.", { user: toSafeUser(user) });
+});
+
+// Uploads the image buffer (multer memoryStorage) to Cloudinary
+const uploadBuffer = (buffer) =>
+  new Promise((resolve, reject) => {
+    cloudinary.uploader
+      .upload_stream(
+        {
+          folder: "avatars",
+          resource_type: "image",
+          transformation: [{ width: 512, height: 512, crop: "limit" }],
+        },
+        (err, result) => (err ? reject(err) : resolve(result)),
+      )
+      .end(buffer);
+  });
+
+export const update_profile_picture = handle(async (req, res) => {
+  if (!req.file) return fail(res, 400, "Please choose an image to upload.");
+
+  const user = await User.findById(req.user.id);
+  if (!user) return fail(res, 401, "Account not found. Please log in again.");
+
+  const up = await uploadBuffer(req.file.buffer);
+  const oldPublicId = user.profilePicPublicId;
+
+  user.profilePicPublicId = up.public_id;
+  await user.save();
+
+  // delete the previous picture only after the new one is saved
+  if (oldPublicId && oldPublicId !== up.public_id) {
+    cloudinary.uploader
+      .destroy(oldPublicId)
+      .catch((err) => console.error("[old avatar]", err.message));
+  }
+
+  return ok(res, "Profile picture updated.", { user: toSafeUser(user) });
 });

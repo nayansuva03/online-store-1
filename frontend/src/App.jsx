@@ -7,6 +7,7 @@ import ProductDetailPage from "./pages/ProductDetailPage/ProductDetailPage"
 import CartPage from "./pages/CartPage/CartPage"
 import LikesPage from "./pages/LikesPage/LikesPage"
 import Error404 from "./pages/Error404/Error404"
+import ProfilePage from "./pages/ProfilePage/ProfilePage"
 import AuthPage from "./pages/AuthPage/AuthPage"
 import LoadingPage from "./components/reusable/LoadingPage"
 import OTPPage from "./components/reusable/OTPPage"
@@ -29,6 +30,7 @@ function App() {
         <Route path="/products/:slug" element={<ProductDetailPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/wishlist" element={<LikesPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
         <Route path="/authentication" element={<AuthPage />} />
         <Route path="/loading" element={<LoadingPage />} />
         <Route path="/verify-otp" element={<OTPPage />} />

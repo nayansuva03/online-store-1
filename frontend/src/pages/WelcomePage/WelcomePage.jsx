@@ -1,4 +1,5 @@
 import Navbar from "@/components/reusable/Navbar";
+import { HERO_VIDEO } from "@/config/store";
 
 const WelcomePage = () => {
     const categories = [
@@ -40,27 +41,44 @@ const WelcomePage = () => {
 
             <Navbar />
 
-            {/* Hero Section */}
-            <section className="px-6 md:px-12 py-20 md:py-32 text-center">
-                <p className="text-sm text-neutral-500 mb-4">
-                    WELCOME TO ONLINE STORE
-                </p>
+            {/* Hero Section: video plays behind the text */}
+            <section className="relative isolate flex min-h-[calc(100svh-73px)] items-center justify-center overflow-hidden bg-neutral-900 px-6 py-20 text-center text-white md:px-12 md:py-32">
+                {/* hidden for people who asked their device for reduced motion */}
+                <video
+                    className="absolute inset-0 -z-20 size-full object-cover motion-reduce:hidden"
+                    src={encodeURI(HERO_VIDEO)}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    aria-hidden="true"
+                    disablePictureInPicture
+                />
+                {/* dark layer so the text stays readable on any frame */}
+                <div className="absolute inset-0 -z-10 bg-black/60" />
 
-                <h2 className="text-4xl md:text-6xl font-bold max-w-3xl mx-auto leading-tight">
-                    Everything you need, all in one place.
-                </h2>
+                <div>
+                    <p className="text-sm text-white/70 mb-4">
+                        WELCOME TO ONLINE STORE
+                    </p>
 
-                <p className="text-neutral-500 mt-6 max-w-xl mx-auto">
-                    Discover quality products, explore new collections
-                    and enjoy a simple shopping experience.
-                </p>
+                    <h2 className="text-4xl md:text-6xl font-bold max-w-3xl mx-auto leading-tight">
+                        Everything you need, all in one place.
+                    </h2>
 
-                <a
-                    href="#products"
-                    className="inline-block mt-8 bg-black text-white dark:bg-white dark:text-black px-8 py-3 rounded-lg"
-                >
-                    Explore Products →
-                </a>
+                    <p className="text-white/80 mt-6 max-w-xl mx-auto">
+                        Discover quality products, explore new collections
+                        and enjoy a simple shopping experience.
+                    </p>
+
+                    <a
+                        href="#products"
+                        className="inline-block mt-8 bg-white text-black px-8 py-3 rounded-lg hover:bg-white/90 transition"
+                    >
+                        Explore Products →
+                    </a>
+                </div>
             </section>
 
             {/* Categories */}

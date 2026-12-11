@@ -6,6 +6,7 @@ import helmet from "helmet";
 
 import connectDB from "./configs/db.js";
 import authRoutes from "./routes/authRoutes.js";
+import addressRoutes from "./routes/addressRoutes.js";
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes); // after the middleware
+app.use("/api/addresses", addressRoutes);
 
 const PORT = process.env.PORT || 5000;
 connectDB();

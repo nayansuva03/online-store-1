@@ -6,7 +6,7 @@ const addressSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
-      index: true,
+      // no `index: true` here: the schema.index() below already indexes `user`
     },
     fullName: { type: String, required: true, trim: true }, // receiver name
     phoneNo: {

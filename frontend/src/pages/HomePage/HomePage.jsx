@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Headphones, Laptop, RotateCcw, ShieldCheck, Smartphone, Tablet, Truck, Headset } from "lucide-react";
 import Layout from "@/components/reusable/Layout";
 import ProductCard from "@/components/store/ProductCard";
-import ProductImage from "@/components/store/ProductImage";
+import HeroCarousel from "@/components/store/HeroCarousel";
 import { categories, products } from "@/data/products";
 import { discountPercent, formatPrice } from "@/lib/format";
 import { FREE_SHIPPING_ABOVE, STORE_NAME } from "@/config/store";
@@ -14,6 +14,8 @@ const CATEGORY_ICONS = {
   Accessories: Headphones,
 };
 
+const HERO_SLUGS = ["nova-x-pro", "vertex-14", "wireless-headphones", "canvas-pro-11", "smart-watch", "compact-camera"];
+
 const PERKS = [
   { icon: Truck, title: "Free shipping", text: `On orders above ${formatPrice(FREE_SHIPPING_ABOVE)}` },
   { icon: RotateCcw, title: "7-day returns", text: "Changed your mind? No problem" },
@@ -22,7 +24,8 @@ const PERKS = [
 ];
 
 export default function HomePage() {
-  const heroProduct = products.find((p) => p.slug === "nova-x-pro");
+  // products shown in the hero slider (in this order); out-of-stock ones are skipped
+  const heroProducts = HERO_SLUGS.map((slug) => products.find((p) => p.slug === slug)).filter((p) => p && p.stock > 0);
   const featured = [...products].sort((a, b) => b.rating - a.rating).slice(0, 4);
   const deals = [...products]
     .filter((p) => p.stock > 0)
@@ -59,25 +62,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        {heroProduct && (
-          <Link
-            to={`/products/${heroProduct.slug}`}
-            className="group relative block overflow-hidden rounded-2xl border border-border"
-          >
-            <ProductImage
-              src={heroProduct.images[0]}
-              alt={heroProduct.name}
-              className="h-72 w-full transition-transform duration-500 group-hover:scale-105 md:h-96"
-            />
-            <div className="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-xl bg-background/90 px-4 py-3 backdrop-blur">
-              <div>
-                <p className="text-xs text-muted-foreground">Featured</p>
-                <p className="font-medium">{heroProduct.name}</p>
-              </div>
-              <p className="font-semibold">{formatPrice(heroProduct.price)}</p>
-            </div>
-          </Link>
-        )}
+        <HeroCarousel items={heroProducts} />
       </section>
 
       {/* Perks */}
